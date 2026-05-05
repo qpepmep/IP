@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ц.Э.П. — Цифровая Экстренная Помощь</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --transition-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: all 0.5s var(--transition-smooth);
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== ЗАГРУЗОЧНЫЙ ЭКРАН ==================== */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0e1a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s var(--transition-smooth), visibility 0.8s var(--transition-smooth);
+            opacity: 1;
+            visibility: visible;
+        }
+        .splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 50% 50%, rgba(59,130,246,0.15) 0%, transparent 60%),
+                        radial-gradient(ellipse at 30% 40%, rgba(139,92,246,0.1) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 60%, rgba(236,72,153,0.08) 0%, transparent 50%);
+            animation: splashBgPulse 3s ease-in-out infinite;
+        }
+        @keyframes splashBgPulse {
+            0%,100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .splash-stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.9), transparent),
+                              radial-gradient(2px 2px at 50% 60%, rgba(255,255,255,0.7), transparent),
+                              radial-gradient(1px 1px at 70% 25%, rgba(255,255,255,0.8), transparent),
+                              radial-gradient(2px 2px at 85% 70%, rgba(255,255,255,0.6), transparent),
+                              radial-gradient(1px 1px at 15% 75%, rgba(255,255,255,0.9), transparent),
+                              radial-gradient(2px 2px at 40% 20%, rgba(255,255,255,0.7), transparent),
+                              radial-gradient(1px 1px at 60% 80%, rgba(255,255,255,0.8), transparent),
+                              radial-gradient(2px 2px at 90% 15%, rgba(255,255,255,0.6), transparent);
+            animation: splashStarsTwinkle 2s ease-in-out infinite;
+        }
+        @keyframes splashStarsTwinkle {
+            0%,100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        .splash-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .splash-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: splashFloat linear infinite;
+        }
+        @keyframes splashFloat {
+            0% { transform: translateY(0px) translateX(0px) scale(1); opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { transform: translateY(-110vh) translateX(40px) scale(0.1); opacity: 0; }
+        }
+        .splash-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .splash-logo {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 800;
+            color: #fff;
+            margin: 0 auto 28px;
+            box-shadow: 0 8px 40px rgba(59,130,246,0.5), 0 0 80px rgba(59,130,246,0.25);
+            animation: splashLogoPulse 2s var(--transition-spring) infinite;
+            position: relative;
+        }
+        .splash-logo::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 34px;
+            border: 2px solid rgba(59,130,246,0.4);
+            animation: splashRing 2s var(--transition-smooth) infinite;
+        }
+        @keyframes splashLogoPulse {
+            0%,100% { transform: scale(1); box-shadow: 0 8px 40px rgba(59,130,246,0.5), 0 0 80px rgba(59,130,246,0.25); }
+            50% { transform: scale(1.05); box-shadow: 0 12px 60px rgba(59,130,246,0.7), 0 0 120px rgba(59,130,246,0.4); }
+        }
+        @keyframes splashRing {
+            0%,100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.08); }
+        }
+        .splash-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            animation: splashFadeUp 0.8s var(--transition-spring) both;
+            animation-delay: 0.3s;
+        }
+        .splash-subtitle {
+            font-size: 14px;
+            color: #94a3b8;
+            font-weight: 400;
+            animation: splashFadeUp 0.8s var(--transition-spring) both;
+            animation-delay: 0.5s;
+        }
+        @keyframes splashFadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .splash-loader-wrapper {
+            margin-top: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            animation: splashFadeUp 0.8s var(--transition-spring) both;
+            animation-delay: 0.7s;
+        }
+        .splash-loader {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .splash-loader-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+            border-radius: 10px;
+            animation: splashLoad 2.4s var(--transition-smooth) forwards;
+            width: 0%;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        @keyframes splashLoad {
+            0% { width: 0%; }
+            30% { width: 35%; }
+            60% { width: 70%; }
+            85% { width: 90%; }
+            100% { width: 100%; }
+        }
+        .splash-percent {
+            font-size: 13px;
+            font-weight: 600;
+            color: #93c5fd;
+            min-width: 40px;
+            text-align: left;
+        }
+        .splash-hint {
+            margin-top: 28px;
+            font-size: 13px;
+            color: #64748b;
+            animation: splashFadeUp 0.8s var(--transition-spring) both;
+            animation-delay: 0.9s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .splash-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+        .splash-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #64748b;
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+        .splash-dot:nth-child(2) { animation-delay: 0.2s; }
+        .splash-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotBounce {
+            0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .main-content {
+            flex: 1 0 auto;
+        }
+
+        /* ============================================
+           ТЁМНАЯ ТЕМА (DARK) — Глубокий космос
+           ============================================ */
+        body.theme-dark {
+            background: #0a0e1a;
+            color: #e2e8f0;
+        }
+        body.theme-dark .theme-bg {
+            background: radial-gradient(ellipse at 30% 40%, rgba(59,130,246,0.1) 0%, transparent 55%),
+                        radial-gradient(ellipse at 70% 60%, rgba(139,92,246,0.08) 0%, transparent 55%),
+                        radial-gradient(ellipse at 50% 80%, rgba(236,72,153,0.06) 0%, transparent 55%);
+            animation: darkNebula 12s ease-in-out infinite;
+        }
+        @keyframes darkNebula { 0%,100%{opacity:0.8;} 50%{opacity:1;} }
+        body.theme-dark .stars-layer {
+            background-image: radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.9), transparent),
+                              radial-gradient(1px 1px at 30% 50%, rgba(255,255,255,0.7), transparent),
+                              radial-gradient(1.5px 1.5px at 50% 30%, rgba(255,255,255,0.8), transparent),
+                              radial-gradient(1px 1px at 70% 70%, rgba(255,255,255,0.6), transparent),
+                              radial-gradient(2px 2px at 90% 40%, rgba(255,255,255,0.9), transparent),
+                              radial-gradient(1px 1px at 15% 80%, rgba(255,255,255,0.7), transparent),
+                              radial-gradient(1.5px 1.5px at 45% 65%, rgba(255,255,255,0.8), transparent),
+                              radial-gradient(1px 1px at 85% 25%, rgba(255,255,255,0.6), transparent);
+            animation: starTwinkle 3s ease-in-out infinite;
+        }
+        @keyframes starTwinkle { 0%,100%{opacity:0.6;} 50%{opacity:1;} }
+        body.theme-dark .glass {
+            background: rgba(15,23,42,0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71,85,105,0.5);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+        body.theme-dark .glass:hover {
+            border-color: rgba(96,165,250,0.5);
+            box-shadow: 0 12px 40px rgba(59,130,246,0.15), 0 4px 16px rgba(0,0,0,0.5);
+        }
+        body.theme-dark .btn-main {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+        }
+        body.theme-dark .btn-main:hover {
+            box-shadow: 0 8px 30px rgba(59,130,246,0.6);
+            transform: translateY(-2px);
+        }
+        body.theme-dark .btn-second {
+            background: rgba(30,41,59,0.8);
+            border: 1px solid #475569;
+            color: #cbd5e1;
+        }
+        body.theme-dark .btn-second:hover {
+            background: rgba(51,65,85,0.9);
+            border-color: #64748b;
+        }
+        body.theme-dark .badge {
+            background: #1e3a5f;
+            color: #93c5fd;
+        }
+        body.theme-dark .nav-active {
+            background: #3b82f6;
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(59,130,246,0.5);
+        }
+        body.theme-dark .logo-grad {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+        }
+        body.theme-dark .particle {
+            background: radial-gradient(circle, rgba(96,165,250,0.5) 0%, transparent 70%);
+            box-shadow: 0 0 15px 3px rgba(96,165,250,0.3);
+        }
+        body.theme-dark .table-th {
+            background: rgba(15,23,42,0.9);
+            border-bottom: 2px solid #334155;
+            color: #94a3b8;
+        }
+        body.theme-dark .table-td {
+            border-bottom: 1px solid #1e293b;
+        }
+        body.theme-dark .table-tr:hover td {
+            background: rgba(30,41,59,0.6);
+        }
+        body.theme-dark .region-select {
+            background: rgba(15,23,42,0.8);
+            border: 1px solid #475569;
+            color: #e2e8f0;
+        }
+        body.theme-dark .theme-btn-wrap {
+            background: rgba(30,41,59,0.8);
+            border: 1px solid #475569;
+        }
+        body.theme-dark .info-panel {
+            background: rgba(30,58,95,0.8);
+            border: 1px solid #2563eb;
+            color: #bfdbfe;
+        }
+        body.theme-dark .safety-icon {
+            background: rgba(59,130,246,0.15);
+            border: 1px solid rgba(59,130,246,0.3);
+        }
+        body.theme-dark .footer {
+            border-top: 1px solid rgba(71,85,105,0.3);
+            background: rgba(10,14,26,0.9);
+        }
+
+        /* Остальные темы */
+        body.theme-crimson { background: #1a0a0e; color: #fecaca; }
+        body.theme-crimson .theme-bg { background: radial-gradient(ellipse at 30% 40%, rgba(239,68,68,0.12) 0%, transparent 55%), radial-gradient(ellipse at 70% 60%, rgba(220,38,38,0.1) 0%, transparent 55%); animation: crimsonPulse 8s ease-in-out infinite; }
+        @keyframes crimsonPulse { 0%,100%{opacity:0.8;} 50%{opacity:1;} }
+        body.theme-crimson .glass { background: rgba(30,10,14,0.75); border: 1px solid rgba(120,40,50,0.5); }
+        body.theme-crimson .glass:hover { border-color: rgba(239,68,68,0.5); }
+        body.theme-crimson .btn-main { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        body.theme-crimson .btn-second { background: rgba(40,15,18,0.8); border: 1px solid #7f1d1d; color: #fca5a5; }
+        body.theme-crimson .badge { background: #450a0a; color: #fca5a5; }
+        body.theme-crimson .nav-active { background: #ef4444; }
+        body.theme-crimson .logo-grad { background: linear-gradient(145deg, #ef4444, #dc2626); }
+        body.theme-crimson .particle { background: radial-gradient(circle, rgba(239,68,68,0.5) 0%, transparent 70%); }
+        body.theme-crimson .table-th { background: rgba(20,8,10,0.9); border-bottom: 2px solid #7f1d1d; color: #fca5a5; }
+        body.theme-crimson .table-td { border-bottom: 1px solid #3b1015; }
+        body.theme-crimson .region-select { background: rgba(30,10,14,0.8); border: 1px solid #7f1d1d; color: #fecaca; }
+        body.theme-crimson .theme-btn-wrap { background: rgba(40,15,18,0.8); border: 1px solid #7f1d1d; }
+        body.theme-crimson .info-panel { background: rgba(69,10,10,0.8); border: 1px solid #ef4444; }
+        body.theme-crimson .safety-icon { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); }
+        body.theme-crimson .footer { border-top: 1px solid rgba(120,40,50,0.3); background: rgba(26,10,14,0.9); }
+
+        body.theme-emerald { background: #0a1a0e; color: #bbf7d0; }
+        body.theme-emerald .theme-bg { background: radial-gradient(ellipse at 30% 40%, rgba(34,197,94,0.1) 0%, transparent 55%), radial-gradient(ellipse at 70% 60%, rgba(22,163,74,0.08) 0%, transparent 55%); animation: emeraldGlow 8s ease-in-out infinite; }
+        @keyframes emeraldGlow { 0%,100%{opacity:0.8;} 50%{opacity:1;} }
+        body.theme-emerald .glass { background: rgba(10,25,15,0.75); border: 1px solid rgba(30,80,40,0.5); }
+        body.theme-emerald .glass:hover { border-color: rgba(34,197,94,0.5); }
+        body.theme-emerald .btn-main { background: linear-gradient(135deg, #22c55e, #16a34a); }
+        body.theme-emerald .btn-second { background: rgba(15,30,18,0.8); border: 1px solid #166534; color: #86efac; }
+        body.theme-emerald .badge { background: #052e16; color: #86efac; }
+        body.theme-emerald .nav-active { background: #22c55e; }
+        body.theme-emerald .logo-grad { background: linear-gradient(145deg, #22c55e, #16a34a); }
+        body.theme-emerald .table-th { background: rgba(8,18,10,0.9); border-bottom: 2px solid #166534; color: #86efac; }
+        body.theme-emerald .region-select { background: rgba(10,25,15,0.8); border: 1px solid #166534; color: #bbf7d0; }
+        body.theme-emerald .theme-btn-wrap { background: rgba(15,30,18,0.8); border: 1px solid #166534; }
+        body.theme-emerald .info-panel { background: rgba(5,46,22,0.8); border: 1px solid #22c55e; }
+        body.theme-emerald .safety-icon { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); }
+        body.theme-emerald .footer { border-top: 1px solid rgba(30,80,40,0.3); background: rgba(10,26,14,0.9); }
+
+        body.theme-violet { background: #120a1a; color: #ddd6fe; }
+        body.theme-violet .theme-bg { background: radial-gradient(ellipse at 30% 40%, rgba(168,85,247,0.1) 0%, transparent 55%); animation: violetPulse 8s ease-in-out infinite; }
+        @keyframes violetPulse { 0%,100%{opacity:0.8;} 50%{opacity:1;} }
+        body.theme-violet .glass { background: rgba(20,10,30,0.75); border: 1px solid rgba(80,40,120,0.5); }
+        body.theme-violet .glass:hover { border-color: rgba(168,85,247,0.5); }
+        body.theme-violet .btn-main { background: linear-gradient(135deg, #a855f7, #9333ea); }
+        body.theme-violet .btn-second { background: rgba(25,12,35,0.8); border: 1px solid #6b21a8; color: #c4b5fd; }
+        body.theme-violet .badge { background: #3b0764; color: #c4b5fd; }
+        body.theme-violet .nav-active { background: #a855f7; }
+        body.theme-violet .logo-grad { background: linear-gradient(145deg, #a855f7, #9333ea); }
+        body.theme-violet .table-th { background: rgba(15,8,25,0.9); border-bottom: 2px solid #6b21a8; color: #c4b5fd; }
+        body.theme-violet .region-select { background: rgba(20,10,30,0.8); border: 1px solid #6b21a8; color: #ddd6fe; }
+        body.theme-violet .theme-btn-wrap { background: rgba(25,12,35,0.8); border: 1px solid #6b21a8; }
+        body.theme-violet .info-panel { background: rgba(59,7,100,0.8); border: 1px solid #a855f7; }
+        body.theme-violet .safety-icon { background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); }
+        body.theme-violet .footer { border-top: 1px solid rgba(80,40,120,0.3); background: rgba(18,10,26,0.9); }
+
+        body.theme-amber { background: #1a120a; color: #fed7aa; }
+        body.theme-amber .glass { background: rgba(25,18,10,0.75); border: 1px solid rgba(120,70,30,0.5); }
+        body.theme-amber .btn-main { background: linear-gradient(135deg, #f97316, #ea580c); }
+        body.theme-amber .nav-active { background: #f97316; }
+        body.theme-amber .logo-grad { background: linear-gradient(145deg, #f97316, #ea580c); }
+        body.theme-amber .info-panel { background: rgba(67,20,7,0.8); border: 1px solid #f97316; }
+        body.theme-amber .footer { border-top: 1px solid rgba(120,70,30,0.3); background: rgba(26,18,10,0.9); }
+
+        body.theme-cyan { background: #0a1a1a; color: #a5f3fc; }
+        body.theme-cyan .glass { background: rgba(10,25,25,0.75); border: 1px solid rgba(20,100,110,0.5); }
+        body.theme-cyan .btn-main { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+        body.theme-cyan .nav-active { background: #06b6d4; }
+        body.theme-cyan .logo-grad { background: linear-gradient(145deg, #06b6d4, #0891b2); }
+        body.theme-cyan .info-panel { background: rgba(22,78,99,0.8); border: 1px solid #06b6d4; }
+        body.theme-cyan .footer { border-top: 1px solid rgba(20,100,110,0.3); background: rgba(10,26,26,0.9); }
+
+        /* ============================================
+           ОБЩИЕ СТИЛИ
+           ============================================ */
+        .theme-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+        }
+        .stars-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background-size: 200px 200px;
+        }
+        .particles-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0px) translateX(0px) scale(1); opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { transform: translateY(-110vh) translateX(30px) scale(0.2); opacity: 0; }
+        }
+        .glass {
+            transition: all 0.35s var(--transition-smooth);
+        }
+        .glass:hover {
+            transform: translateY(-2px);
+        }
+        .btn-main, .btn-second {
+            transition: all 0.25s var(--transition-bounce);
+            cursor: pointer;
+            border: none;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-main:active, .btn-second:active {
+            transform: scale(0.96);
+        }
+        .card-anim {
+            animation: cardIn 0.6s var(--transition-spring) backwards;
+        }
+        .card-anim:nth-child(1){animation-delay:0.04s}
+        .card-anim:nth-child(2){animation-delay:0.08s}
+        .card-anim:nth-child(3){animation-delay:0.12s}
+        .card-anim:nth-child(4){animation-delay:0.16s}
+        .card-anim:nth-child(5){animation-delay:0.2s}
+        .card-anim:nth-child(6){animation-delay:0.24s}
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(25px) scale(0.94); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .icon-pop {
+            transition: all 0.3s var(--transition-bounce);
+        }
+        .card-anim:hover .icon-pop {
+            transform: scale(1.2) rotate(10deg);
+        }
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            color: inherit;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: currentColor;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-link:hover::after {
+            width: 50%;
+        }
+        .title-anim {
+            animation: slideIn 0.7s var(--transition-spring) both;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-25px); filter: blur(3px); }
+            to { opacity: 1; transform: translateX(0); filter: blur(0); }
+        }
+        .region-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding: 10px 40px 10px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15,23,42,0.95);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 1000;
+            font-weight: 500;
+            font-size: 14px;
+            animation: toastPop 0.4s var(--transition-spring);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        @keyframes toastPop {
+            from { opacity: 0; transform: translate(-50%, 20px) scale(0.85); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        .footer {
+            flex-shrink: 0;
+            padding: 28px 24px;
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.8;
+            margin-top: auto;
+        }
+        @media (max-width:768px) {
+            .emergency-grid { grid-template-columns: 1fr !important; }
+            .algo-grid { grid-template-columns: 1fr !important; }
+        }
+    </style>
+</head>
+<body class="theme-dark">
+    <!-- ЗАГРУЗОЧНЫЙ ЭКРАН -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-bg"></div>
+        <div class="splash-stars"></div>
+        <div class="splash-particles" id="splashParticles"></div>
+        <div class="splash-content">
+            <div class="splash-logo">ЦЭП</div>
+            <div class="splash-title">Цифровая Экстренная Помощь</div>
+            <div class="splash-subtitle">Загрузка системы безопасности</div>
+            <div class="splash-loader-wrapper">
+                <div class="splash-loader">
+                    <div class="splash-loader-bar" id="splashLoaderBar"></div>
+                </div>
+                <span class="splash-percent" id="splashPercent">0%</span>
+            </div>
+            <div class="splash-hint">
+                Определение вашего региона
+                <span class="splash-dots">
+                    <span class="splash-dot"></span>
+                    <span class="splash-dot"></span>
+                    <span class="splash-dot"></span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="theme-bg" id="themeBg"></div>
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="particles-layer" id="particlesLayer"></div>
+
+    <div class="main-content">
+        <!-- ХЕДЕР -->
+        <header class="glass" style="position:sticky;top:0;z-index:100;padding:0 24px;display:flex;justify-content:space-between;align-items:center;height:68px;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <div class="logo-grad" style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;">ЦЭП</div>
+                <div>
+                    <div style="font-size:18px;font-weight:600;line-height:1.2;">Цифровая Экстренная Помощь</div>
+                    <div style="font-size:12px;opacity:0.55;">Проект по ОБЗР и Информатике</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <nav style="display:flex;gap:4px;">
+                    <a href="#" class="nav-link nav-active" data-page="home" style="color:#fff;">Главная</a>
+                    <a href="#" class="nav-link" data-page="contacts" style="color:inherit;">Контакты</a>
+                    <a href="#" class="nav-link" data-page="algorithms" style="color:inherit;">Алгоритмы</a>
+                    <a href="#" class="nav-link" data-page="about" style="color:inherit;">О проекте</a>
+                </nav>
+                <div class="theme-btn-wrap" style="display:flex;gap:4px;padding:4px;border-radius:24px;">
+                    <button class="theme-btn active-theme" data-theme="dark" style="width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:14px;background:transparent;color:inherit;">🌙</button>
+                    <button class="theme-btn" data-theme="crimson" style="width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:14px;background:transparent;">🔴</button>
+                    <button class="theme-btn" data-theme="emerald" style="width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:14px;background:transparent;">🟢</button>
+                    <button class="theme-btn" data-theme="violet" style="width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:14px;background:transparent;">🟣</button>
+                    <button class="theme-btn" data-theme="amber" style="width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:14px;background:transparent;">🟠</button>
+                    <button class="theme-btn" data-theme="cyan" style="width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:14px;background:transparent;">🩵</button>
+                </div>
+                <button id="customBgBtn" style="padding:7px 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.15);cursor:pointer;font-size:12px;font-weight:500;background:rgba(255,255,255,0.05);color:inherit;">🖼️ Фон</button>
+                <input type="file" id="bgImageInput" accept="image/*" style="display:none;">
+            </div>
+        </header>
+
+        <!-- ПАНЕЛЬ РЕГИОНА -->
+        <div class="glass" style="padding:14px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span>📍</span>
+                <span id="currentRegionDisplay" style="font-weight:500;">Москва и Московская область</span>
+                <span class="badge" id="detectionBadge" style="padding:3px 10px;border-radius:14px;font-size:11px;font-weight:500;">● Авто</span>
+            </div>
+            <select id="regionSelect" onchange="changeRegion(this.value)" class="region-select">
+                <option value="moscow">Москва и МО</option><option value="spb">Санкт-Петербург и ЛО</option>
+                <option value="kazan">Казань (Татарстан)</option><option value="ekb">Екатеринбург</option>
+                <option value="nsk">Новосибирск</option><option value="krasnodar">Краснодарский край</option>
+                <option value="crimea">Республика Крым</option><option value="vladivostok">Владивосток</option>
+            </select>
+        </div>
+
+        <!-- КОНТЕНТ -->
+        <div style="max-width:1240px;margin:0 auto;padding:28px 20px;">
+            <div id="home" class="page active">
+                <h1 class="title-anim" style="font-size:32px;font-weight:700;margin-bottom:6px;">Экстренные службы</h1>
+                <p style="opacity:0.55;margin-bottom:24px;">Быстрый доступ к номерам вашего региона</p>
+                <div class="emergency-grid" id="emergencyGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;"></div>
+                <div class="glass info-panel" style="margin-top:32px;padding:18px 22px;border-radius:16px;">
+                    <strong>📌 Единый номер 112</strong> — работает по всей России.
+                </div>
+            </div>
+            <div id="contacts" class="page">
+                <h1 class="title-anim" style="font-size:32px;font-weight:700;margin-bottom:6px;">База контактов</h1>
+                <p style="opacity:0.55;margin-bottom:24px;">Все номера по регионам РФ</p>
+                <div class="glass" style="border-radius:16px;overflow-x:auto;padding:4px;">
+                    <table id="contactsTable" style="width:100%;border-collapse:collapse;min-width:750px;font-size:13px;">
+                        <thead><tr><th class="table-th" style="padding:14px;text-align:left;">Регион</th><th class="table-th">Пожар</th><th class="table-th">Полиция</th><th class="table-th">Скорая</th><th class="table-th">Газ</th><th class="table-th">ГИБДД</th><th class="table-th">МЧС</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="algorithms" class="page">
+                <h1 class="title-anim" style="font-size:32px;font-weight:700;margin-bottom:6px;">Алгоритмы безопасности</h1>
+                <p style="opacity:0.55;margin-bottom:24px;">Действия в чрезвычайных ситуациях</p>
+                <div class="algo-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px;">
+                    <div class="glass card-anim" style="padding:22px;border-radius:16px;"><h3 style="font-size:19px;font-weight:600;margin-bottom:14px;">🔥 Пожар</h3><ul style="list-style:none;padding:0;opacity:0.8;"><li style="padding:5px 0;">1. Позвонить 101 или 112</li><li style="padding:5px 0;">2. Эвакуировать людей</li><li style="padding:5px 0;">3. Обесточить помещение</li><li style="padding:5px 0;">4. Тушить подручными средствами</li><li style="padding:5px 0;">5. Не пользоваться лифтом</li></ul></div>
+                    <div class="glass card-anim" style="padding:22px;border-radius:16px;"><h3 style="font-size:19px;font-weight:600;margin-bottom:14px;">❤️ Сердечно-лёгочная реанимация</h3><ul style="list-style:none;padding:0;opacity:0.8;"><li style="padding:5px 0;">1. Проверить сознание и дыхание</li><li style="padding:5px 0;">2. Вызвать скорую — 103 или 112</li><li style="padding:5px 0;">3. 30 нажатий (глубина 5-6 см)</li><li style="padding:5px 0;">4. 2 вдоха искусственного дыхания</li><li style="padding:5px 0;">5. Продолжать до прибытия врачей</li></ul></div>
+                    <div class="glass card-anim" style="padding:22px;border-radius:16px;"><h3 style="font-size:19px;font-weight:600;margin-bottom:14px;">🩸 Кровотечения</h3><ul style="list-style:none;padding:0;opacity:0.8;"><li style="padding:5px 0;"><strong>Артериальное:</strong> жгут выше раны</li><li style="padding:5px 0;"><strong>Венозное:</strong> давящая повязка</li><li style="padding:5px 0;"><strong>Капиллярное:</strong> обработать и забинтовать</li><li style="padding:5px 0;"><strong>Носовое:</strong> наклон вперёд, холод</li><li style="padding:5px 0;">Вызвать скорую при сильном кровотечении</li></ul></div>
+                    <div class="glass card-anim" style="padding:22px;border-radius:16px;"><h3 style="font-size:19px;font-weight:600;margin-bottom:14px;">🚗 ДТП</h3><ul style="list-style:none;padding:0;opacity:0.8;"><li style="padding:5px 0;">1. Остановиться, аварийка, знак</li><li style="padding:5px 0;">2. Вызвать ГИБДД (102) и скорую (103)</li><li style="padding:5px 0;">3. Оказать первую помощь</li><li style="padding:5px 0;">4. Не перемещать предметы</li><li style="padding:5px 0;">5. Сфотографировать место ДТП</li></ul></div>
+                </div>
+            </div>
+            <div id="about" class="page">
+                <h1 class="title-anim" style="font-size:32px;font-weight:700;margin-bottom:6px;">О проекте</h1>
+                <p style="opacity:0.55;margin-bottom:24px;">Межпредметный проект по ОБЗР и Информатике</p>
+                <div class="glass" style="padding:28px;border-radius:20px;">
+                    <p style="font-size:16px;margin-bottom:20px;">Ц.Э.П. — цифровой справочник экстренных служб с автоматическим определением региона пользователя. Объединяет практические знания ОБЗР и современные веб-технологии.</p>
+                    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px;">
+                        <div style="padding:18px;background:rgba(0,0,0,0.2);border-radius:14px;"><h4 style="font-weight:600;margin-bottom:12px;">🎯 Цели</h4><ul style="list-style:none;padding:0;opacity:0.8;font-size:14px;"><li style="padding:4px 0;">✓ Мгновенный доступ к номерам</li><li style="padding:4px 0;">✓ Адаптация под регион</li><li style="padding:4px 0;">✓ Алгоритмы действий в ЧС</li></ul></div>
+                        <div style="padding:18px;background:rgba(0,0,0,0.2);border-radius:14px;"><h4 style="font-weight:600;margin-bottom:12px;">💻 Технологии</h4><div style="display:flex;flex-wrap:wrap;gap:6px;"><span style="padding:5px 10px;background:rgba(255,255,255,0.08);border-radius:20px;font-size:12px;">HTML5</span><span style="padding:5px 10px;background:rgba(255,255,255,0.08);border-radius:20px;font-size:12px;">CSS3</span><span style="padding:5px 10px;background:rgba(255,255,255,0.08);border-radius:20px;font-size:12px;">JavaScript</span><span style="padding:5px 10px;background:rgba(255,255,255,0.08);border-radius:20px;font-size:12px;">Geolocation API</span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="glass footer">
+        <div style="margin-bottom:6px;font-weight:500;">© 2024 Ц.Э.П. — Цифровая Экстренная Помощь</div>
+        <div style="opacity:0.6;">Проект по ОБЗР и Информатике</div>
+    </footer>
+
+    <script>
+        const regionsDB = {
+            moscow: { name: "Москва и Московская область", fire: "101", police: "102", ambulance: "103", gas: "104", gibdd: "+74956233390", mchs: "+74959837901" },
+            spb: { name: "Санкт-Петербург и ЛО", fire: "101", police: "102", ambulance: "103", gas: "104", gibdd: "+78122349021", mchs: "+78127182526" },
+            kazan: { name: "Татарстан (Казань)", fire: "101", police: "102", ambulance: "103", gas: "104", gibdd: "+78435333888", mchs: "+78432884567" },
+            ekb: { name: "Свердловская область", fire: "101", police: "102", ambulance: "103", gas: "104", gibdd: "+73432697898", mchs: "+73433461254" },
+            nsk: { name: "Новосибирск", fire: "101", police: "102", ambulance: "103", gas: "104", gibdd: "+73832322335", mchs: "+73832399999" },
+            krasnodar: { name: "Краснодарский край", fire: "101", police: "102", ambulance: "103", gas: "104", gibdd: "+78612555466", mchs: "+78612686430" },
+            crimea: { name: "Республика Крым", fire: "101", police: "102", ambulance: "103", gas: "104", gibdd: "+73652667200", mchs: "+73652550904" },
+            vladivostok: { name: "Приморский край", fire: "101", police: "102", ambulance: "103", gas: "104", gibdd: "+74232310906", mchs: "+74232432827" }
+        };
+
+        let currentRegion = 'moscow';
+        const body = document.body;
+        const particlesLayer = document.getElementById('particlesLayer');
+        const splashScreen = document.getElementById('splashScreen');
+
+        function createSplashParticles() {
+            const container = document.getElementById('splashParticles');
+            container.innerHTML = '';
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'splash-particle';
+                const s = Math.random() * 5 + 2;
+                p.style.width = s + 'px';
+                p.style.height = s + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.background = `radial-gradient(circle, rgba(${59 + Math.random()*100},${130 + Math.random()*100},${246 + Math.random()*9},0.6) 0%, transparent 70%)`;
+                p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(p);
+            }
+        }
+
+        function createParticles() {
+            particlesLayer.innerHTML = '';
+            const theme = body.className.match(/theme-(\w+)/)?.[1] || 'dark';
+            const colorMap = {
+                dark: ['rgba(96,165,250,0.5)','rgba(167,139,250,0.4)','rgba(244,114,182,0.35)'],
+                crimson: ['rgba(239,68,68,0.5)','rgba(248,113,113,0.4)'],
+                emerald: ['rgba(34,197,94,0.5)','rgba(74,222,128,0.4)'],
+                violet: ['rgba(168,85,247,0.5)','rgba(192,132,252,0.4)'],
+                amber: ['rgba(251,146,60,0.5)','rgba(253,186,116,0.4)'],
+                cyan: ['rgba(6,182,212,0.5)','rgba(34,211,238,0.4)']
+            };
+            const colors = colorMap[theme] || colorMap.dark;
+            for (let i = 0; i < 40; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const s = Math.random() * 6 + 2;
+                p.style.width = s+'px';
+                p.style.height = s+'px';
+                p.style.left = Math.random()*100+'%';
+                p.style.top = Math.random()*100+'%';
+                p.style.background = colors[Math.floor(Math.random()*colors.length)];
+                p.style.animationDuration = (Math.random()*14+12)+'s';
+                p.style.animationDelay = Math.random()*7+'s';
+                particlesLayer.appendChild(p);
+            }
+        }
+
+        function setTheme(name) {
+            body.classList.remove('theme-dark','theme-crimson','theme-emerald','theme-violet','theme-amber','theme-cyan');
+            body.classList.add('theme-'+name);
+            document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active-theme'));
+            const ab = document.querySelector(`.theme-btn[data-theme="${name}"]`);
+            if (ab) { ab.classList.add('active-theme'); ab.style.transform='scale(1.2)'; setTimeout(()=>ab.style.transform='scale(1)',150); }
+            localStorage.setItem('selectedTheme', name);
+            createParticles();
+            const logo = document.querySelector('.logo-grad');
+            const gradMap = {
+                dark: 'linear-gradient(145deg, #3b82f6, #2563eb)',
+                crimson: 'linear-gradient(145deg, #ef4444, #dc2626)',
+                emerald: 'linear-gradient(145deg, #22c55e, #16a34a)',
+                violet: 'linear-gradient(145deg, #a855f7, #9333ea)',
+                amber: 'linear-gradient(145deg, #f97316, #ea580c)',
+                cyan: 'linear-gradient(145deg, #06b6d4, #0891b2)'
+            };
+            if (logo) logo.style.background = gradMap[name] || gradMap.dark;
+        }
+
+        document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+
+        const customBgBtn = document.getElementById('customBgBtn');
+        const bgInput = document.getElementById('bgImageInput');
+        function applyBg(url) {
+            body.style.backgroundImage = `url(${url})`;
+            body.style.backgroundSize = 'cover';
+            body.style.backgroundPosition = 'center';
+            body.classList.add('custom-bg-active');
+            localStorage.setItem('customBg', url);
+        }
+        function removeBg() {
+            body.style.backgroundImage = '';
+            body.style.backgroundSize = '';
+            body.style.backgroundPosition = '';
+            body.classList.remove('custom-bg-active');
+            localStorage.removeItem('customBg');
+        }
+        customBgBtn.addEventListener('click', ()=>{
+            if(body.classList.contains('custom-bg-active')){removeBg();showToast('Фон сброшен');}
+            else bgInput.click();
+        });
+        bgInput.addEventListener('change', e=>{
+            const f=e.target.files[0];
+            if(f){const r=new FileReader();r.onload=ev=>{applyBg(ev.target.result);showToast('Фон обновлён!');};r.readAsDataURL(f);}
+        });
+
+        function fmt(n){ if(n.length===3)return n; const c=n.replace(/\D/g,''); if(c.length===11)return `+${c[0]} (${c.slice(1,4)}) ${c.slice(4,7)}-${c.slice(7,9)}-${c.slice(9,11)}`; return n; }
+        function updateCards(reg){
+            const g=document.getElementById('emergencyGrid');
+            const srv=[{ic:'🚒',nm:'Пожарная',n:reg.fire},{ic:'👮',nm:'Полиция',n:reg.police},{ic:'🚑',nm:'Скорая',n:reg.ambulance},{ic:'🔥',nm:'Газ',n:reg.gas},{ic:'🚔',nm:'ГИБДД',n:reg.gibdd},{ic:'🆘',nm:'МЧС',n:reg.mchs}];
+            g.innerHTML=srv.map(s=>`
+                <div class="glass card-anim" style="padding:22px 18px;border-radius:16px;">
+                    <div class="icon-pop" style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,0.04);margin-bottom:14px;">${s.ic}</div>
+                    <div style="font-size:16px;font-weight:600;margin-bottom:4px;">${s.nm}</div>
+                    <div style="font-size:20px;font-weight:700;margin-bottom:16px;">${fmt(s.n)}</div>
+                    <div style="display:flex;gap:8px;">
+                        <a href="tel:${s.n.replace(/\D/g,'')}" class="btn-main" style="flex:1;padding:9px 12px;border-radius:10px;text-align:center;font-size:13px;">📞 Звонить</a>
+                        <button onclick="copyNumber('${s.n}')" class="btn-second" style="flex:1;padding:9px 12px;border-radius:10px;font-size:13px;">📋 Копия</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function updateTable(){
+            const tbody = document.querySelector('#contactsTable tbody');
+            let h='';
+            for(let c in regionsDB){ const r=regionsDB[c]; h+=`<tr class="table-tr"><td class="table-td" style="padding:12px;"><strong>${r.name}</strong></td><td class="table-td">${r.fire}</td><td class="table-td">${r.police}</td><td class="table-td">${r.ambulance}</td><td class="table-td">${r.gas}</td><td class="table-td">${fmt(r.gibdd)}</td><td class="table-td">${fmt(r.mchs)}</td></tr>`; }
+            tbody.innerHTML=h;
+        }
+        window.copyNumber=(n)=>{navigator.clipboard.writeText(n).then(()=>showToast('✓ Скопировано: '+n));};
+        function showToast(m){
+            const el=document.createElement('div');el.className='toast';el.textContent=m;document.body.appendChild(el);
+            setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},1800);
+        }
+        window.changeRegion=(v)=>{currentRegion=v;updateDisp(v);localStorage.setItem('userRegion',v);document.getElementById('detectionBadge').textContent='● Вручную';};
+        function updateDisp(code){ currentRegion=code; document.getElementById('currentRegionDisplay').textContent=regionsDB[code].name; updateCards(regionsDB[code]); updateTable(); }
+
+        function detectRegionByIP() {
+            fetch('https://ipapi.co/json/')
+                .then(r => r.json())
+                .then(data => {
+                    const lat = data.latitude;
+                    const lon = data.longitude;
+                    let detected = 'moscow';
+                    if (lat > 55.5 && lat < 56.0 && lon > 37.0 && lon < 38.0) detected = 'moscow';
+                    else if (lat > 59.8 && lat < 60.1 && lon > 30.0 && lon < 30.5) detected = 'spb';
+                    else if (lat > 55.6 && lat < 55.9 && lon > 48.5 && lon < 49.5) detected = 'kazan';
+                    else if (lat > 56.7 && lat < 57.0 && lon > 60.4 && lon < 60.8) detected = 'ekb';
+                    else if (lat > 54.9 && lat < 55.2 && lon > 82.7 && lon < 83.2) detected = 'nsk';
+                    else if (lat > 44.9 && lat < 45.2 && lon > 38.8 && lon < 39.2) detected = 'krasnodar';
+                    else if (lat > 44.8 && lat < 45.2 && lon > 33.9 && lon < 34.3) detected = 'crimea';
+                    else if (lat > 43.0 && lat < 43.3 && lon > 131.8 && lon < 132.1) detected = 'vladivostok';
+                    applyDetectedRegion(detected);
+                })
+                .catch(() => {
+                    document.getElementById('detectionBadge').textContent = '● Выбран вручную';
+                });
+        }
+
+        function detectRegionByGPS() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        let detected = 'moscow';
+                        if (lat > 55.5 && lat < 56.0 && lon > 37.0 && lon < 38.0) detected = 'moscow';
+                        else if (lat > 59.8 && lat < 60.1 && lon > 30.0 && lon < 30.5) detected = 'spb';
+                        else if (lat > 55.6 && lat < 55.9 && lon > 48.5 && lon < 49.5) detected = 'kazan';
+                        else if (lat > 56.7 && lat < 57.0 && lon > 60.4 && lon < 60.8) detected = 'ekb';
+                        else if (lat > 54.9 && lat < 55.2 && lon > 82.7 && lon < 83.2) detected = 'nsk';
+                        else if (lat > 44.9 && lat < 45.2 && lon > 38.8 && lon < 39.2) detected = 'krasnodar';
+                        else if (lat > 44.8 && lat < 45.2 && lon > 33.9 && lon < 34.3) detected = 'crimea';
+                        else if (lat > 43.0 && lat < 43.3 && lon > 131.8 && lon < 132.1) detected = 'vladivostok';
+                        applyDetectedRegion(detected);
+                    },
+                    () => {
+                        detectRegionByIP();
+                    }
+                );
+            } else {
+                detectRegionByIP();
+            }
+        }
+
+        function applyDetectedRegion(code) {
+            updateDisp(code);
+            document.getElementById('regionSelect').value = code;
+            document.getElementById('detectionBadge').textContent = '● Определено автоматически';
+            localStorage.setItem('userRegion', code);
+        }
+
+        // Анимация процента загрузки
+        function animatePercent() {
+            const percentEl = document.getElementById('splashPercent');
+            const startTime = Date.now();
+            const duration = 2400;
+
+            function update() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const percent = Math.floor(progress * 100);
+                percentEl.textContent = percent + '%';
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        document.querySelectorAll('.nav-link').forEach(l=>{
+            l.addEventListener('click',e=>{
+                e.preventDefault();
+                document.querySelectorAll('.nav-link').forEach(x=>{x.classList.remove('nav-active');x.style.color='inherit';});
+                l.classList.add('nav-active');
+                l.style.color='#fff';
+                document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+                document.getElementById(l.dataset.page).classList.add('active');
+            });
+        });
+
+        window.onload=()=>{
+            createSplashParticles();
+            animatePercent();
+
+            setTimeout(() => {
+                const savedRegion = localStorage.getItem('userRegion');
+                if (savedRegion && regionsDB[savedRegion]) {
+                    updateDisp(savedRegion);
+                    document.getElementById('regionSelect').value = savedRegion;
+                    document.getElementById('detectionBadge').textContent = '● Сохранённый регион';
+                } else {
+                    detectRegionByGPS();
+                }
+            }, 1800);
+
+            setTimeout(() => {
+                splashScreen.classList.add('hidden');
+            }, 2600);
+
+            const st=localStorage.getItem('selectedTheme')||'dark'; setTheme(st);
+            const sbg=localStorage.getItem('customBg'); if(sbg) applyBg(sbg);
+            updateTable(); createParticles();
+        };
+    </script>
+</body>
+</html>
